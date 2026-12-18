@@ -1019,9 +1019,15 @@ func unpause() -> void:
 
 func exec(filename : String) -> void:
 	var path := "user://%s.txt" % [filename]
-	var script := FileAccess.open(path, FileAccess.READ)
+	var script := FileAccess.get_file_as_string(path)
 	if (script):
-		while (!script.eof_reached()):
-			_on_text_entered(script.get_line())
+		exec_string(script)
 	else:
-		print_error("File %s not found." % [path])
+		var error := FileAccess.get_open_error()
+		if error != OK:
+			print_error("Failed to execute file '%s': %s" % [path, error_string(error)])
+
+
+func exec_string(text : String) -> void:
+	for line: String in text.replace("\r", "").split("\n", false):
+		_on_text_entered(line)
